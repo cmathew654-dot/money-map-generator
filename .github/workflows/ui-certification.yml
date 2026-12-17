@@ -1,0 +1,338 @@
+name: UI certification
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-certification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-primary:
+    name: Windows Chrome and Edge
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium firefox webkit
+      - name: Unit tests
+        id: unit
+        continue-on-error: true
+        run: npm test
+      - name: Build
+        id: build
+        continue-on-error: true
+        run: npm run build
+      - name: Record environment
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force test-results/certification | Out-Null
+          $chromePath = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
+          $edgePath = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
+          $chrome = if (Test-Path -LiteralPath $chromePath) {
+            (Get-Item -LiteralPath $chromePath).VersionInfo.ProductVersion
+          } else {
+            'not found'
+          }
+          $edge = if (Test-Path -LiteralPath $edgePath) {
+            (Get-Item -LiteralPath $edgePath).VersionInfo.ProductVersion
+          } else {
+            'not found'
+          }
+          @(
+            "github_run=https://github.com/${env:GITHUB_REPOSITORY}/actions/runs/${env:GITHUB_RUN_ID}"
+            "github_sha=${env:GITHUB_SHA}"
+            "runner_image=${env:ImageOS} ${env:ImageVersion}"
+            "os=$([System.Environment]::OSVersion.VersionString)"
+            "node=$(node --version)"
+            "npm=$(npm --version)"
+            "playwright=$(npx playwright --version)"
+            "chrome=${chrome}"
+            "edge=${edge}"
+          ) | Set-Content -Encoding utf8 test-results/certification/windows-environment.txt
+      - name: Canonical browser matrix
+        id: canonical
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/certification/windows-canonical.xml
+        run: >-
+          npx playwright test
+          tests/e2e/accessibility.spec.ts
+          tests/e2e/app-resilience.spec.ts
+          tests/e2e/certification.spec.ts
+          tests/e2e/map-keyboard.spec.ts
+          tests/e2e/menu-keyboard.spec.ts
+          tests/e2e/multitab-history.spec.ts
+          tests/e2e/reflow.spec.ts
+          --project=chromium-1440x900
+          --project=chrome-1440x900
+          --project=msedge-1440x900
+          --project=firefox-1440x900
+          --project=webkit-1440x900
+          --reporter=line,junit
+          --output=test-results/e2e/windows-canonical
+      - name: Reflow proxy matrix
+        id: reflow
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/certification/windows-reflow.xml
+        run: >-
+          npx playwright test tests/e2e/reflow.spec.ts
+          --project=firefox-1280x720
+          --project=chromium-text-zoom-200
+          --project=chrome-1440x900
+          --project=msedge-1440x900
+          --project=webkit-1280x720
+          --reporter=line,junit
+          --output=test-results/e2e/windows-reflow
+      - name: Extended certification
+        id: extended
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/certification/windows-extended.xml
+        run: >-
+          npx playwright test tests/e2e/extended-certification.spec.ts
+          --project=chromium-1280x720
+          --project=webkit-1440x900
+          --project=chrome-1440x900
+          --project=msedge-1440x900
+          --reporter=line,junit
+          --output=test-results/e2e/windows-extended
+      - name: Visual matrix
+        id: visual
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/certification/windows-visual.xml
+        run: >-
+          npx playwright test tests/e2e/visual.spec.ts
+          --project=chromium-*
+          --reporter=line,junit
+          --output=test-results/e2e/windows-visual
+      - name: Require every Windows certification group
+        if: always()
+        shell: pwsh
+        env:
+          UNIT: ${{ steps.unit.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          CANONICAL: ${{ steps.canonical.outcome }}
+          REFLOW: ${{ steps.reflow.outcome }}
+          EXTENDED: ${{ steps.extended.outcome }}
+          VISUAL: ${{ steps.visual.outcome }}
+        run: |
+          $failed = @(
+            "unit=$env:UNIT"
+            "build=$env:BUILD"
+            "canonical=$env:CANONICAL"
+            "reflow=$env:REFLOW"
+            "extended=$env:EXTENDED"
+            "visual=$env:VISUAL"
+          ) | Where-Object { $_ -notmatch '=success$' }
+          if ($failed.Count) {
+            throw "Windows certification failed: $($failed -join ', ')"
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-certification-windows-${{ github.sha }}
+          path: test-results
+          if-no-files-found: warn
+          retention-days: 30
+
+  macos-secondary:
+    name: macOS Chrome, WebKit, and native Safari
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install webkit
+      - run: npm run build
+      - name: Record environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-results/certification
+          {
+            echo "github_run=https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "github_sha=${GITHUB_SHA}"
+            echo "runner_image=${ImageOS:-unknown} ${ImageVersion:-unknown}"
+            sw_vers
+            echo "node=$(node --version)"
+            echo "npm=$(npm --version)"
+            echo "playwright=$(npx playwright --version)"
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version
+            /usr/bin/safaridriver --version
+          } | tee test-results/certification/macos-environment.txt
+      - name: macOS Chrome and WebKit matrix
+        id: canonical
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/certification/macos-canonical.xml
+        run: >-
+          npx playwright test
+          tests/e2e/accessibility.spec.ts
+          tests/e2e/app-resilience.spec.ts
+          tests/e2e/certification.spec.ts
+          tests/e2e/map-keyboard.spec.ts
+          tests/e2e/menu-keyboard.spec.ts
+          tests/e2e/multitab-history.spec.ts
+          tests/e2e/reflow.spec.ts
+          --project=chrome-1440x900
+          --project=webkit-1440x900
+          --reporter=line,junit
+          --output=test-results/e2e/macos-canonical
+      - name: macOS reflow proxy
+        id: reflow
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/certification/macos-reflow.xml
+        run: >-
+          npx playwright test tests/e2e/reflow.spec.ts
+          --project=chrome-1440x900
+          --project=webkit-1280x720
+          --reporter=line,junit
+          --output=test-results/e2e/macos-reflow
+      - name: macOS extended certification
+        id: extended
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/certification/macos-extended.xml
+        run: >-
+          npx playwright test tests/e2e/extended-certification.spec.ts
+          --project=chrome-1440x900
+          --project=webkit-1440x900
+          --reporter=line,junit
+          --output=test-results/e2e/macos-extended
+      - name: Native Safari smoke and file round-trip
+        id: native
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-results/safari-native
+          preview_port=$((4000 + GITHUB_RUN_ID % 1000))
+          driver_port=$((5000 + GITHUB_RUN_ID % 1000))
+          npm run preview -- --host 127.0.0.1 --port "${preview_port}" \
+            > test-results/safari-native/vite-preview.log 2>&1 &
+          preview_pid=$!
+          safari_pid=
+          terminate_tree() {
+            local pid="${1:-}"
+            [[ -n "${pid}" ]] || return 0
+            for child in $(pgrep -P "${pid}" 2>/dev/null || true); do
+              terminate_tree "${child}"
+            done
+            kill -TERM "${pid}" 2>/dev/null || true
+            for _ in {1..10}; do
+              kill -0 "${pid}" 2>/dev/null || return 0
+              sleep 0.1
+            done
+            kill -KILL "${pid}" 2>/dev/null || true
+          }
+          cleanup() {
+            terminate_tree "${safari_pid:-}"
+            terminate_tree "${preview_pid:-}"
+          }
+          trap cleanup EXIT
+          for attempt in {1..60}; do
+            if curl --fail --silent "http://127.0.0.1:${preview_port}/" > /dev/null; then
+              break
+            fi
+            if [[ "${attempt}" == 60 ]]; then
+              echo "Vite preview did not become ready" >&2
+              exit 1
+            fi
+            sleep 1
+          done
+          if ! sudo -n /usr/bin/safaridriver --enable; then
+            echo "::error title=Safari runner setup::SafariDriver could not be enabled without an interactive password." >&2
+            exit 1
+          fi
+          /usr/bin/safaridriver -p "${driver_port}" \
+            > test-results/safari-native/safaridriver.log 2>&1 &
+          safari_pid=$!
+          for attempt in {1..30}; do
+            if ! kill -0 "${safari_pid}" 2>/dev/null; then
+              echo "::error title=Safari runner setup::SafariDriver exited before readiness." >&2
+              exit 1
+            fi
+            if curl --fail --silent "http://127.0.0.1:${driver_port}/status" > /dev/null; then
+              break
+            fi
+            if [[ "${attempt}" == 30 ]]; then
+              echo "::error title=Safari runner setup::SafariDriver did not become ready" >&2
+              exit 1
+            fi
+            sleep 1
+          done
+          BASE_URL="http://127.0.0.1:${preview_port}" \
+          WEBDRIVER_URL="http://127.0.0.1:${driver_port}" \
+          ARTIFACT_DIR=test-results/safari-native \
+          DOWNLOAD_DIR="${HOME}/Downloads" \
+          node tests/e2e/safari-native.mjs
+      - name: Require every macOS certification group
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test '${{ steps.canonical.outcome }}' = success
+          test '${{ steps.reflow.outcome }}' = success
+          test '${{ steps.extended.outcome }}' = success
+          test '${{ steps.native.outcome }}' = success
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-certification-macos-${{ github.sha }}
+          path: test-results
+          if-no-files-found: warn
+          retention-days: 30
+
+  deploy-pages:
+    name: Deploy certified Pages build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs:
+      - windows-primary
+      - macos-secondary
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:demo
+      - name: Assert demo build mode
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep --fixed-strings --quiet 'name="money-map-data-mode" content="demo"' demo-dist/index.html
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: demo-dist
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

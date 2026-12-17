@@ -1,0 +1,13 @@
+node_modules/
+dist/
+demo-dist/
+playwright-report/
+test-results/
+*.local
+tsconfig.tsbuildinfo
+dist-real
+docs/dogfood/
+docs/lanes/
+gate*.mjs
+repro*.mjs
+.env
