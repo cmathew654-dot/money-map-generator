@@ -5,26 +5,25 @@
 [![Vite](https://img.shields.io/badge/build-Vite-1A5FB4?style=flat-square)](https://vite.dev/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6C757D?style=flat-square)](LICENSE)
 
-![Walkthrough: editing a client's money map, account values, monthly need, and the data rail](docs/media/walkthrough.gif)
-
-This browser-local editor builds one-page client money maps and exports them as images or PDFs.
-
-The demo uses fictional data. Imported books stay in the browser.
-
-**[Open the live demo](https://cmathew654-dot.github.io/money-map-generator/)**
-
 ![Sample money map](docs/media/sample-map.png)
 
-## What it does
+**[Build a sample map](https://cmathew654-dot.github.io/money-map-generator/)**
+
+This browser-local editor builds one-page client money maps and exports them as PNG, SVG, or PDF.
+
+![Walkthrough: editing a client's money map, account values, monthly need, and the data rail](docs/media/walkthrough.gif)
+
+## Two modes & what it does
 
 | Area | Behavior |
 | --- | --- |
-| Client book | One local book holds the client maps and saves changes in the browser. Users can connect it to a file on disk or OneDrive. |
-| Live editing | The form updates the map after each keystroke. |
-| Advisor conventions | The map uses familiar tax-bucket colors and refill arrows. It also supports RMD notes and account detail. |
+| Public demo mode | Runs on fictional sample clients in your browser (`Public demo — changes are temporary`); edits reset on page refresh. |
+| Local book mode | Self-hosted/local sessions keep client maps in browser storage or connect to a JSON file on disk / OneDrive. |
+| Live editing | The form and map stay synced after each keystroke. |
+| Advisor conventions | Tax-bucket colors, refill arrows, manual RMD notes, and account detail. |
 | Blank values | An empty dollar value appears as `~$ ______` for use during a meeting. |
-| Exports | Advisors can save an image or PDF, or print a landscape page. |
-| Local processing | The browser parses imported books. Users should load only data they have authority to handle. |
+| Exports | Save an image or PDF, or print a landscape page. |
+| Local processing | Imported JSON files stay in the browser. Load only data you have authority to handle. |
 
 ## Architecture
 

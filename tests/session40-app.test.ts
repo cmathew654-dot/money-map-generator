@@ -8,7 +8,7 @@ import {
   canWriteConnectedBook,
 } from '../src/App'
 
-describe('Session 40 App safety boundaries', () => {
+describe('App persistence and mutation boundaries', () => {
   it('keeps the canvas shell panel state in App instead of form-mode storage', () => {
     expect(appSource).toMatch(
       /export type EditorPanel = 'data' \| 'contents'\r?\n/,

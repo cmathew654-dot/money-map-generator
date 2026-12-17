@@ -12,7 +12,7 @@ const client = {
   customArrows: [{ id: 'arrow-1' }],
 }
 
-describe('Session 49 map target survival', () => {
+describe('Map target survival on restore', () => {
   it('keeps id-less targets that always exist on a restored map', () => {
     expect(mapTargetKeyStillExists('income', client)).toBe(true)
     expect(mapTargetKeyStillExists('need', client)).toBe(true)
@@ -38,7 +38,7 @@ describe('Session 49 map target survival', () => {
   })
 })
 
-describe('Session 49 map pan gate', () => {
+describe('Map pan gate', () => {
   it('refuses to pan a fit-to-page map or a non-primary button', () => {
     expect(canStartMapPan({ mapZoom: 'fit', button: 0, presentMode: false, onBackground: true })).toBe(false)
     expect(canStartMapPan({ mapZoom: 'fit', button: 0, presentMode: true, onBackground: true })).toBe(false)
@@ -56,7 +56,7 @@ describe('Session 49 map pan gate', () => {
   })
 })
 
-describe('Session 49 present mode zoom', () => {
+describe('Present mode zoom restoration', () => {
   it('restores the zoom stashed when present mode started', () => {
     expect(presentExitZoom(150, 'fit')).toBe(150)
     expect(presentExitZoom('fit', 200)).toBe('fit')
@@ -68,7 +68,7 @@ describe('Session 49 present mode zoom', () => {
   })
 })
 
-describe('Session 49 App wiring', () => {
+describe('Workspace panel and fullscreen wiring', () => {
   it('leaves the data panel open when history is restored', () => {
     const restore = appSource.slice(
       appSource.indexOf('const restoreHistorySnapshot'),

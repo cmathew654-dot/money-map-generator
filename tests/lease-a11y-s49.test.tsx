@@ -2,7 +2,7 @@ import appSource from '../src/App.tsx?raw'
 import { describe, expect, it } from 'vitest'
 import { leaseAnnouncement } from '../src/App'
 
-describe('Session 49 lease announcements', () => {
+describe('Multi-tab lease announcements', () => {
   it('announces the read-only and writer-restored transitions in real mode', () => {
     expect(leaseAnnouncement('real', false, false)).toMatch(/^View only/)
     expect(leaseAnnouncement('real', true, false)).toMatch(/this tab/)

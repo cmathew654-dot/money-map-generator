@@ -1,4 +1,4 @@
-/* s51 T-HL lane: selection highlight + selected-count badge. Owned by T-HL — no other lane edits this file. */
+/* Selection highlight and selected-count badge. */
 
 /*
  * Selection glow. app.css is frozen, so these rules out-specify its faint

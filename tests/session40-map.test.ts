@@ -14,7 +14,7 @@ import {
   mapTextEditRawValue,
 } from '../src/ui/MapTextEditor'
 
-describe('Session 40 map editing and capacity', () => {
+describe('Map editing and capacity', () => {
   it('centers need text in its existing rows before additive offsets', () => {
     const data = {
       ...SAMPLE_WHITFIELD,

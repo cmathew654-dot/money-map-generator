@@ -1,4 +1,4 @@
-/* s51 T-PILLS lane: map-chrome pill controls. Owned by T-PILLS — no other lane edits this file. */
+/* Docked map-chrome pill controls. */
 
 /* One docked bench replaces four floating pills. Selectors are deliberately
    more specific than the app.css pill rules (.map-chrome > button,

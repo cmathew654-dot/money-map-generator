@@ -26,7 +26,7 @@ function renderInteractive(
   )
 }
 
-describe('Session 40 map interaction affordances', () => {
+describe('Map interaction affordances', () => {
   it('forwards chip pointerdown to drag ownership after the threshold', () => {
     const arrow = layoutMap(SAMPLE_WHITFIELD).arrows.find(
       (candidate) => candidate.kind === 'asNeeded' && candidate.labelAt,

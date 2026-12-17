@@ -8,7 +8,7 @@ import {
   noteSpawnPoint,
 } from '../src/App'
 
-describe('Session 49 zoom floor', () => {
+describe('Map zoom floor', () => {
   it('lets the map zoom down to 25%', () => {
     expect(clampZoom(25)).toBe(25)
     expect(clampZoom(35 - 10)).toBe(25)
@@ -27,7 +27,7 @@ describe('Session 49 zoom floor', () => {
   })
 })
 
-describe('Session 49 details on double click', () => {
+describe('Details panel open on double click', () => {
   it('maps map target keys to their data panel section and id', () => {
     expect(dataTargetForMapKey('income')).toEqual({ section: 'income', id: 'income' })
     expect(dataTargetForMapKey('need')).toEqual({ section: 'need', id: 'need' })
@@ -52,7 +52,7 @@ describe('Session 49 details on double click', () => {
   })
 })
 
-describe('Session 49 add flow from the map chrome', () => {
+describe('Add flow from the map toolbar', () => {
   it('pairs exactly two selected endpoints', () => {
     expect(flowEndpointsFromSelection(['income', 'account:a1'])).toEqual({
       source: 'income',
@@ -77,7 +77,7 @@ describe('Session 49 add flow from the map chrome', () => {
   })
 })
 
-describe('Session 49 note spawn position', () => {
+describe('Note spawn position cascade', () => {
   const visible = { left: 100, right: 900, top: 0, bottom: 600 }
 
   it('drops the first note at the centre of the visible map', () => {

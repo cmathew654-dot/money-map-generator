@@ -24,7 +24,7 @@ import { MapSvg } from '../src/render/MapSvg'
     expect(next).toBe(SAMPLE_WHITFIELD)
   })
 
-describe('Session 40 layout/render repair', () => {
+describe('Layout override and element hitboxes', () => {
   it.each([
     ['Card', 'card', 'cash-at-bank'],
     ['Cylinder', 'drum', 'cash-at-bank'],

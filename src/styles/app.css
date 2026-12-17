@@ -2383,7 +2383,7 @@ summary:focus-visible {
   }
 }
 
-/* Session 40 selected map controls */
+/* Selected map controls */
 .map-account-decoration {
   pointer-events: none;
 }
@@ -2430,7 +2430,7 @@ summary:focus-visible {
 .map-arrow-editor[data-map-selected='true'] > [data-arrow-kind] {
   filter: drop-shadow(0 0 4px rgb(30 122 74 / 45%));
 }
-/* Session 40 map control review fixes */
+/* Map control layout rules */
 .map-account-body-hit {
   cursor: grab;
   fill: transparent;

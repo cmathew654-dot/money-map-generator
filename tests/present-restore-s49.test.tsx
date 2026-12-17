@@ -6,7 +6,7 @@ import { applyPresentScroll, canStartMapPan } from '../src/App'
 const sliceBetween = (start: string, end: string) =>
   appSource.slice(appSource.indexOf(start), appSource.indexOf(end))
 
-describe('Session 49 present exit restores the view, not just the zoom', () => {
+describe('Present exit scroll restoration', () => {
   it('puts the stashed scroll back on the scroller', () => {
     const scroller = { scrollLeft: 0, scrollTop: 0 }
 
