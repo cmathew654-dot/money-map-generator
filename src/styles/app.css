@@ -2288,7 +2288,13 @@ summary:focus-visible {
     width: 100%;
     padding: 7px 8px;
     box-sizing: border-box;
+    border-bottom: none;
     pointer-events: none;
+  }
+
+  .app-status-stack:empty {
+    display: grid;
+    border-bottom: none;
   }
 }
 
