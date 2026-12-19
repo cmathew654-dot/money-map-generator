@@ -981,9 +981,10 @@ summary:focus-visible {
 }
 
 .pan-zoom-hint {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 8px);
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 25;
   display: flex;
   box-sizing: border-box;
   width: min(280px, calc(100vw - 32px));
@@ -2182,10 +2183,10 @@ summary:focus-visible {
 }
 
 /* S40 storage states */
-.app-status-stack{position:fixed;z-index:30;top:54px;right:18px;display:grid;width:min(620px,calc(100vw - 36px));gap:7px;pointer-events:none}.app-status-banner{display:flex;align-items:center;gap:10px;border:1px solid #9ba49d;border-radius:4px;padding:8px 10px;background:#f7f5ed;box-shadow:0 5px 18px rgb(28 36 34 / 16%);font-size:12px;pointer-events:auto}.app-status-banner strong{font-family:'Literata',Georgia,serif}.app-status-banner span{flex:1}.app-status-banner button{background:transparent;color:inherit}.app-status-banner.is-demo{border-color:#155f4a;background:#eef5ef;color:#174b3d}.app-status-banner.is-warning{border-color:#a97812;background:#fff6d9;color:#654806}.app-status-banner.is-danger{border-color:#9f3d2f;background:#fff0eb;color:#792d23}
+.app-status-stack{position:static;z-index:10;display:grid;width:100%;gap:0;pointer-events:none;border-bottom:1px solid #d5e0d8}.app-status-banner{display:flex;align-items:center;justify-content:center;gap:10px;border:none;border-radius:0;padding:5px 16px;background:#f7f5ed;box-shadow:none;font-size:12px;pointer-events:auto}.app-status-banner strong{font-family:'Literata',Georgia,serif}.app-status-banner span{flex:0 1 auto}.app-status-banner button{background:transparent;color:inherit}.app-status-banner.is-demo{background:#eef5ef;color:#174b3d}.app-status-banner.is-warning{background:#fff6d9;color:#654806}.app-status-banner.is-danger{background:#fff0eb;color:#792d23}
 
 .app-shell:has(.map-inspector) .app-status-stack {
-  top: 160px;
+  position: static;
 }
 
 @media (max-width: 900px) {
