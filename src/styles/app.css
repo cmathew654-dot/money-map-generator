@@ -185,6 +185,8 @@ summary:focus-visible {
 }
 
 .app-shell {
+  display: flex;
+  flex-direction: column;
   height: 100vh;
   overflow: hidden;
 }
@@ -611,7 +613,8 @@ summary:focus-visible {
 
 .workspace {
   display: grid;
-  height: calc(100vh - 52px);
+  flex: 1 1 0;
+  min-height: 0;
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -981,13 +984,13 @@ summary:focus-visible {
 }
 
 .pan-zoom-hint {
-  position: fixed;
+  position: absolute;
   left: 16px;
   bottom: 16px;
-  z-index: 25;
+  z-index: 4;
   display: flex;
   box-sizing: border-box;
-  width: min(280px, calc(100vw - 32px));
+  width: min(280px, calc(100% - 32px));
   align-items: center;
   gap: 8px;
   border: 1px solid #9ba49d;
@@ -997,6 +1000,15 @@ summary:focus-visible {
   color: #37423f;
   font-size: 11px;
   line-height: 1.35;
+}
+
+@media (max-width: 700px) {
+  .pan-zoom-hint {
+    position: fixed;
+    left: 16px;
+    bottom: 72px;
+    width: min(280px, calc(100vw - 32px));
+  }
 }
 
 .pan-zoom-hint span {
@@ -2183,7 +2195,7 @@ summary:focus-visible {
 }
 
 /* S40 storage states */
-.app-status-stack{position:static;z-index:10;display:grid;width:100%;gap:0;pointer-events:none;border-bottom:1px solid #d5e0d8}.app-status-banner{display:flex;align-items:center;justify-content:center;gap:10px;border:none;border-radius:0;padding:5px 16px;background:#f7f5ed;box-shadow:none;font-size:12px;pointer-events:auto}.app-status-banner strong{font-family:'Literata',Georgia,serif}.app-status-banner span{flex:0 1 auto}.app-status-banner button{background:transparent;color:inherit}.app-status-banner.is-demo{background:#eef5ef;color:#174b3d}.app-status-banner.is-warning{background:#fff6d9;color:#654806}.app-status-banner.is-danger{background:#fff0eb;color:#792d23}
+.app-status-stack:empty{display:none;border-bottom:none}.app-status-stack{position:static;flex:0 0 auto;z-index:10;display:grid;width:100%;gap:0;pointer-events:none;border-bottom:1px solid #d5e0d8}.app-status-banner{display:flex;align-items:center;justify-content:center;gap:10px;border:none;border-radius:0;padding:5px 16px;background:#f7f5ed;box-shadow:none;font-size:12px;pointer-events:auto}.app-status-banner strong{font-family:'Literata',Georgia,serif}.app-status-banner span{flex:0 1 auto}.app-status-banner button{background:transparent;color:inherit}.app-status-banner.is-demo{background:#eef5ef;color:#174b3d}.app-status-banner.is-warning{background:#fff6d9;color:#654806}.app-status-banner.is-danger{background:#fff0eb;color:#792d23}
 
 .app-shell:has(.map-inspector) .app-status-stack {
   position: static;
@@ -2202,6 +2214,7 @@ summary:focus-visible {
 
   body,
   .app-shell {
+    display: block;
     overflow-x: hidden;
     overflow-y: visible;
   }

@@ -2380,18 +2380,18 @@ export default function App() {
                   Click the map to place text. Escape cancels.
                 </span>
               )}
-              {panZoomHintVisible && (
-                <aside className="pan-zoom-hint">
-                  <span>
-                    {mapZoom === 'fit'
-                      ? 'Hold Ctrl (or ⌘ on Mac) while scrolling to zoom.'
-                      : 'Hold Ctrl (or ⌘ on Mac) while scrolling to zoom. Drag the map background to pan.'}
-                  </span>
-                  <button type="button" onClick={dismissPanZoomHint}>Got it</button>
-                </aside>
-              )}
               {zoomControls}
             </div>
+          )}
+          {!presentMode && panZoomHintVisible && (
+            <aside className="pan-zoom-hint">
+              <span>
+                {mapZoom === 'fit'
+                  ? 'Hold Ctrl (or ⌘ on Mac) while scrolling to zoom.'
+                  : 'Hold Ctrl (or ⌘ on Mac) while scrolling to zoom. Drag the map background to pan.'}
+              </span>
+              <button type="button" onClick={dismissPanZoomHint}>Got it</button>
+            </aside>
           )}
           {presentMode && (
             <>
